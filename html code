@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaPure water purifier service</title>
+<meta name="claude:search" content="A demo website for a water purifier service with animated 3D product renders. Visitors pick a plan, fill in a booking form and see a live price summary. Clean white and blue layout.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f9fb;--card:#fff;--ink:#0c2233;--mute:#526a7c;--line:#d9e4ec;--blue:#0b61d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#081520;--card:#0f2231;--ink:#e8f3fa;--mute:#9bb4c6;--line:#213a4e;--blue:#3d8bff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081520;--card:#0f2231;--ink:#e8f3fa;--mute:#9bb4c6;--line:#213a4e;--blue:#3d8bff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Figtree,system-ui,sans-serif}
+.w{max-width:68rem;margin:auto;padding:0 1.25rem}
+nav{background:var(--card);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap;padding-block:.75rem}
+nav b{margin-right:auto;font-size:1.25rem}a{color:var(--mute);text-decoration:none}
+.btn,button{font:600 1rem Figtree,system-ui,sans-serif;background:var(--blue);color:#fff;border:0;border-radius:.5rem;padding:.7rem 1.2rem;cursor:pointer;display:inline-block}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:0 0 1rem;font-weight:800}h2{margin:3.5rem 0 1rem;font-size:1.8rem}
+p{color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.5rem;align-items:center}
+.stage{height:26rem;border-radius:1rem;overflow:hidden;background:radial-gradient(circle at 50% 35%,#e9f7ff,#8fbdda);position:relative}
+canvas{display:block;width:100%;height:100%}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1.25rem}
+.plan{padding:0;overflow:hidden}.plan img{width:100%;aspect-ratio:4/3;display:block;background:linear-gradient(#e9f7ff,#9cc6e0)}.plan div{padding:1rem 1.25rem}
+label{display:block;font-weight:600;margin-bottom:.9rem}
+input,select{width:100%;font:inherit;padding:.65rem;margin-top:.25rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink)}
+dl{display:grid;grid-template-columns:1fr auto;gap:.6rem;margin:0}dd{margin:0;text-align:right}
+:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+footer{margin-top:3rem;border-top:1px solid var(--line);padding:1.5rem 0;background:var(--card)}
+</style>
+</head>
+<body>
+<nav><div class="w"><b>AquaPure</b><a href="#plans">Services</a><a href="#how">How it works</a><a class="btn" href="#book">Book service</a></div></nav>
+<main class="w">
+<section class="two" style="margin-top:2.5rem">
+<div><h1>Clean water, serviced at your door</h1><p>Installation, filter changes and repairs for home water purifiers. Choose a plan and pick a visit date.</p><a class="btn" href="#book">Book a visit</a></div>
+<div class="stage"><canvas id="c" role="img" aria-label="Rotating 3D water purifier with filling glass tank and rising bubbles"></canvas></div>
+</section>
+<h2 id="plans">Services</h2><div class="three" id="cards"></div>
+<h2 id="how">How your water gets cleaned</h2>
+<ol class="card"><li>Sediment filter traps sand and rust.</li><li>Carbon filter reduces chlorine and odour.</li><li>RO membrane reduces dissolved solids.</li><li>UV lamp acts on microbes before storage.</li></ol>
+<h2 id="book">Book a visit</h2>
+<div class="two" style="align-items:start">
+<form class="card" id="f">
+<label>Service<select id="s"></select></label>
+<label>Visit date<input type="date" id="d" required></label>
+<label>Full name<input id="n" required autocomplete="off"></label>
+<label>Phone (10 digits)<input id="p" required inputmode="numeric" pattern="[0-9]{10}"></label>
+<button>Request demo booking</button><p id="msg" role="status">Demo only. Nothing is sent or charged.</p>
+</form>
+<div class="card"><h3 style="margin-top:0">Booking summary</h3><dl><dt>Service</dt><dd id="os"></dd><dt>Visit date</dt><dd id="od">Not chosen</dd><dt>Sample price</dt><dd id="op"></dd></dl></div>
+</div>
+</main>
+<footer><div class="w">AquaPure is a made-up demo business. Prices are samples.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const plans=[['New installation',799,'Unit setup, fitting and a water test.',0x0b61d8],['Filter replacement',1499,'Sediment and carbon filters changed.',0x12998a],['Annual care plan',2999,'Scheduled visits and priority repairs.',0x2b3a55]];
+const $=id=>document.getElementById(id);
+plans.forEach((p,i)=>{
+$('cards').insertAdjacentHTML('beforeend',`<article class="card plan"><img id="i${i}" alt="3D render of a water purifier, ${p[0]}"><div><h3>${p[0]}</h3><p>${p[2]}</p><b>₹${p[1]}</b></div></article>`);
+$('s').add(new Option(p[0],i))});
+function sum(){const p=plans[$('s').value];$('os').textContent=p[0];$('op').textContent='₹'+p[1];$('od').textContent=$('d').value||'Not chosen'}
+const t=new Date();$('d').min=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('f').oninput=()=>{sum();$('msg').textContent='Demo only. Nothing is sent or charged.'};
+$('f').onsubmit=e=>{e.preventDefault();$('msg').textContent=$('n').value.trim()?'Demo booking recorded on this screen only. No technician will be sent.':'Enter your full name.'};
+sum();
+try{
+const T=THREE,r=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;
+// studio environment for PBR reflections
+const env=new T.Scene();env.background=new T.Color(0x6b8596);
+[[0,8,0,10,1,10],[-8,2,3,1,8,5],[8,1,-2,1,6,3]].forEach(a=>{const m=new T.Mesh(new T.BoxGeometry(a[3],a[4],a[5]),new T.MeshBasicMaterial({color:0xffffff}));m.position.set(a[0],a[1],a[2]);env.add(m)});
+const sc=new T.Scene();sc.environment=new T.PMREMGenerator(r).fromScene(env,.04).texture;
+const cam=new T.PerspectiveCamera(32,1,.1,50);cam.position.set(0,1,9);cam.lookAt(0,0,0);
+const key=new T.DirectionalLight(0xffffff,1.2);key.position.set(3,5,4);sc.add(key);
+const g=new T.Group();sc.add(g);
+const std=o=>new T.MeshPhysicalMaterial(o);
+const add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+const cyl=(a,h)=>new T.CylinderGeometry(a,a,h,48);
+const shell=std({color:0xf2f5f7,roughness:.25,clearcoat:1}),steel=std({color:0xcfd6dc,metalness:1,roughness:.22}),trim=std({color:plans[0][3],roughness:.3,clearcoat:1});
+add(cyl(1.15,1.5),shell,0,1,0);
+add(cyl(1.18,.14),steel,0,1.82,0);add(cyl(1.18,.14),steel,0,.22,0);
+add(cyl(1.16,.35),trim,0,1.25,0);
+add(cyl(1.1,1.5),std({color:0xbfe8ff,roughness:.02,transparent:true,opacity:.22,clearcoat:1,depthWrite:false}),0,-.62,0);
+const water=add(cyl(1.02,1),std({color:0x1f9fe0,roughness:.05,transparent:true,opacity:.55}),0,-1,0);
+add(cyl(1.18,.3),steel,0,-1.52,0);
+add(cyl(.1,.6),steel,0,-.1,1.3).rotation.x=Math.PI/2;add(cyl(.1,.3),steel,0,-.25,1.58);
+const bm=std({color:0xffffff,metalness:.3,roughness:0,transparent:true,opacity:.75}),bubbles=[];
+for(let i=0;i<22;i++)bubbles.push(add(new T.SphereGeometry(.03+Math.random()*.05,16,12),bm,(Math.random()-.5)*1.3,-1,(Math.random()-.5)*1.3));
+function size(w,h){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function pose(time){const lvl=.9+Math.sin(time*.8)*.3;water.scale.y=lvl;water.position.y=-1.36+lvl/2;
+bubbles.forEach((b,i)=>b.position.y=-1.32+((time*.35+i*.137)%1)*lvl*.95)}
+// still renders for the service cards
+size(640,480);pose(1);
+plans.forEach((p,i)=>{trim.color.set(p[3]);g.rotation.y=[-.55,.1,.65][i];r.render(sc,cam);$('i'+i).src=r.domElement.toDataURL()});
+trim.color.set(plans[0][3]);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(ms=0){const c=$('c'),d=Math.min(devicePixelRatio,2),w=c.clientWidth*d|0,h=c.clientHeight*d|0;
+if(c.width!==w||c.height!==h)size(w,h);
+const s=still?1:ms/1000;pose(s);g.rotation.y=still?-.4:Math.sin(s*.5)*.7;r.render(sc,cam);requestAnimationFrame(loop)})();
+}catch(e){document.querySelector('.stage').innerHTML='<p style="padding:2rem;color:#0c2233">3D preview is not available in this browser.</p>';document.querySelectorAll('.plan img').forEach(i=>i.remove())}
+</script>
+</body>
+</html>
